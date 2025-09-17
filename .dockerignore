@@ -1,0 +1,52 @@
+"""
+.dockerignore
+忽略文件
+"""
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.env
+
+# 数据文件（太大）
+data/raw/*.csv
+data/processed/*.npy
+
+# 模型文件
+checkpoints/*.pth
+*.pkl
+
+# 日志
+logs/
+*.log
+
+# 输出
+outputs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# 文档
+*.md
+docs/
+
+# 测试
+.pytest_cache/
+.coverage
+htmlcov/

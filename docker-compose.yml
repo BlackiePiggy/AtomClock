@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  # 训练服务
+  trainer:
+    build: .
+    container_name: atomic_clock_trainer
+    volumes:
+      - ./data:/app/data
+      - ./checkpoints:/app/checkpoints
+      - ./logs:/app/logs
+      - ./outputs:/app/outputs
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: python scripts/train.py --epochs 100 --batch_size 32
+
+  # 推理服务
+  inference:
+    build: .
+    container_name: atomic_clock_inference
+    volumes:
+      - ./data:/app/data
+      - ./checkpoints:/app/checkpoints
+      - ./outputs:/app/outputs
+    ports:
+      - "5000:5000"
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+    command: python scripts/inference.py --mode realtime
+
+  # 可视化服务（使用Streamlit）
+  dashboard:
+    build: .
+    container_name: atomic_clock_dashboard
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+    ports:
+      - "8501:8501"
+    command: streamlit run visualization/dashboard.py --server.port 8501 --server.address 0.0.0.0
+
+  # Jupyter Lab服务（用于数据分析）
+  jupyter:
+    image: jupyter/scipy-notebook:latest
+    container_name: atomic_clock_jupyter
+    volumes:
+      - .:/home/jovyan/work
+    ports:
+      - "8888:8888"
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+
+  # TensorBoard服务
+  tensorboard:
+    build: .
+    container_name: atomic_clock_tensorboard
+    volumes:
+      - ./logs:/app/logs
+    ports:
+      - "6006:6006"
+    command: tensorboard --logdir /app/logs --host 0.0.0.0
+
+# 网络配置
+networks:
+  default:
+    name: atomic_clock_network
+
